@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # 1. Wadah untuk Aplikasi Python (Streamlit)
+  web-dashboard:
+    build: .
+    container_name: rs-python-app
+    ports:
+      - "8501:8501"
+    volumes:
+      # Volume ini membuat kodemu sinkron (Live Reload)
+      # Kalau kamu save app.py, web-nya langsung berubah tanpa perlu restart Docker
+      - .:/app
+    depends_on:
+      - database-rs
+
+  # 2. Wadah untuk Database PostgreSQL
+  database-rs:
+    image: postgres:16
+    container_name: rs-postgres-db
+    environment:
+      POSTGRES_PASSWORD: password123
+    ports:
+      - "5432:5432"
+    volumes:
+      # Menyimpan data agar tidak hilang saat container dimatikan
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
